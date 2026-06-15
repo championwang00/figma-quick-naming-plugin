@@ -1,0 +1,12 @@
+{
+  "name": "Quick Naming Plugin",
+  "id": "1567902154862031478",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

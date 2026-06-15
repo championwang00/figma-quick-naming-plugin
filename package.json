@@ -1,0 +1,21 @@
+{
+  "name": "figma-quick-naming-plugin",
+  "version": "0.1.0",
+  "description": "A selection-aware Figma plugin for quickly renaming Pages, Sections, layers, components, instances, properties, and variant values.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/championwang00/figma-quick-naming-plugin.git"
+  },
+  "homepage": "https://github.com/championwang00/figma-quick-naming-plugin#readme",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "latest",
+    "esbuild": "latest"
+  }
+}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>__PLUGIN_TOKENS__</style>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--color-surface-on-surface); background: var(--color-surface-background); font-family: var(--font-family-plain), Inter, sans-serif; font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-leading); }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .app { min-height: 100vh; padding: var(--space-s4); }
+      .header { display: flex; align-items: center; gap: var(--space-s3); margin-bottom: var(--space-s4); }
+      .logo { width: var(--space-s10); height: var(--space-s10); object-fit: contain; background: var(--color-surface-surface-container-lowest); border-radius: var(--shape-radius-16); padding: var(--space-s1); box-shadow: 0 8px 24px color-mix(in srgb, var(--color-surface-on-surface) 10%, transparent); }
+      h1 { margin: 0; font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-leading); font-weight: var(--type-title-medium-weight); }
+      .subtitle, .hint, .reason, .selection-summary { color: var(--color-surface-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); }
+      .subtitle { margin: var(--space-s1) 0 0; }
+      .card { background: var(--color-surface-surface-container-lowest); border: 0.5px solid var(--color-surface-on-surface-variant); border-radius: var(--shape-radius-16); padding: var(--space-s4); margin-bottom: var(--space-s3); }
+      .section-title { margin: 0; font-size: var(--type-label-large-size); line-height: var(--type-label-large-leading); font-weight: var(--type-label-large-prominent-weight); }
+      .card-head, .capability-row, .result-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s3); }
+      .card-head { margin-bottom: var(--space-s3); }
+      .badge { flex: none; padding: var(--space-s1) var(--space-s2); border-radius: var(--shape-radius-full); background: color-mix(in srgb, var(--color-schemes-primary) 12%, transparent); color: var(--color-schemes-primary); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); }
+      .segmented { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-s1); background: var(--color-surface-background); padding: var(--space-s1); border-radius: var(--shape-radius-12); }
+      .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+      .segmented label { text-align: center; padding: var(--space-s2); border-radius: var(--shape-radius-8); color: var(--color-surface-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); }
+      .segmented input:checked + label { background: var(--color-surface-surface-container-lowest); color: var(--color-surface-on-surface); font-weight: var(--type-label-medium-prominent-weight); }
+      .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s3); margin-top: var(--space-s3); }
+      .field { display: grid; gap: var(--space-s1); }
+      .field.full { grid-column: 1 / -1; }
+      .field label { color: var(--color-surface-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); }
+      input[type="text"], input[type="month"], select, .rename-input { width: 100%; border: 0.5px solid var(--color-surface-on-surface-variant); border-radius: var(--shape-radius-8); background: var(--color-surface-surface-container-lowest); color: var(--color-surface-on-surface); padding: var(--space-s2) var(--space-s3); outline: none; }
+      input:focus, select:focus { border-color: var(--color-schemes-primary); }
+      .capabilities { display: grid; gap: var(--space-s2); }
+      .capability { border: 0.5px solid var(--color-surface-outline-variant); border-radius: var(--shape-radius-12); padding: var(--space-s3); }
+      .capability-copy { min-width: 0; }
+      .capability-title { font-size: var(--type-label-large-size); line-height: var(--type-label-large-leading); font-weight: var(--type-label-large-prominent-weight); }
+      .capability-desc { margin-top: var(--space-s1); color: var(--color-surface-on-surface-variant); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); }
+      .toggle { width: var(--space-s6); height: var(--space-s4); accent-color: var(--color-schemes-primary); }
+      .actions { display: flex; gap: var(--space-s2); }
+      .button { border: 0; border-radius: var(--shape-radius-full); padding: var(--space-s2) var(--space-s4); min-height: var(--space-s8); font-size: var(--type-label-large-size); line-height: var(--type-label-large-leading); font-weight: var(--type-label-large-prominent-weight); }
+      .button.primary { flex: 1; background: var(--color-schemes-primary); color: var(--color-schemes-on-primary); }
+      .button.secondary { background: transparent; color: var(--color-surface-on-surface); border: 0.5px solid var(--color-surface-on-surface-variant); }
+      .button:disabled { opacity: .45; cursor: default; }
+      .results { display: grid; gap: var(--space-s2); max-height: 240px; overflow: auto; }
+      .result { border-top: 0.5px solid var(--color-surface-outline-variant); padding-top: var(--space-s2); }
+      .result:first-child { border-top: 0; padding-top: 0; }
+      .result-meta { display: flex; gap: var(--space-s2); align-items: center; margin-bottom: var(--space-s1); }
+      .type { color: var(--color-schemes-primary); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); font-weight: var(--type-label-medium-prominent-weight); }
+      .before { color: var(--color-surface-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .reason { margin-top: var(--space-s1); }
+      .warnings { color: var(--color-schemes-error); font-size: var(--type-label-medium-size); line-height: var(--type-label-medium-leading); margin-bottom: var(--space-s2); white-space: pre-line; }
+      .empty { text-align: center; color: var(--color-surface-on-surface-variant); padding: var(--space-s5) 0; }
+      .selection-summary { margin: 0; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <img class="logo" src="__ICON_DATA_URI__" alt="Quick Naming Plugin" />
+        <div><h1>Quick Naming</h1><p class="subtitle">根据当前选择，自适应优化命名</p></div>
+      </header>
+
+      <section id="batch-panel" class="card hidden">
+        <div class="card-head"><h2 class="section-title">批量优化</h2><span class="badge">无选择</span></div>
+        <div class="segmented">
+          <input id="scope-page" name="scope" type="radio" value="current-page" checked /><label for="scope-page">当前 Page</label>
+          <input id="scope-file" name="scope" type="radio" value="file" /><label for="scope-file">整个文件</label>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label for="month">Section 月份</label><input id="month" type="month" /></div>
+          <div class="field"><label for="page-range">Page Range</label><select id="page-range"><option>Product</option><option>Feature</option><option>Flow</option><option>Brewing</option><option>Exploration</option><option>Brain</option><option>Spec</option><option>Archive</option><option>Cover</option></select></div>
+          <div class="field"><label for="page-sequence">Page 编号</label><input id="page-sequence" type="text" value="01" placeholder="01 或 01-01" /></div>
+          <div class="field"><label for="page-topic">当前 Page 主题</label><input id="page-topic" type="text" placeholder="留空则沿用现名" /></div>
+        </div>
+        <div class="capability-row" style="margin-top: var(--space-s3)"><span class="hint">同时优化 Page 命名</span><input id="include-pages" class="toggle" type="checkbox" checked /></div>
+      </section>
+
+      <section id="selection-panel" class="card hidden">
+        <div class="card-head"><div><h2 class="section-title">当前可优化内容</h2><p id="selection-summary" class="selection-summary"></p></div><span id="selection-count" class="badge">0 个对象</span></div>
+        <div id="section-month-field" class="field hidden" style="margin-bottom: var(--space-s3)"><label for="selection-month">Section 月份</label><input id="selection-month" type="month" /></div>
+        <div id="capabilities" class="capabilities"></div>
+      </section>
+
+      <div class="actions"><button id="analyze" class="button primary">分析命名</button><button id="undo" class="button secondary" disabled>撤销</button></div>
+
+      <section id="result-card" class="card hidden" style="margin-top: var(--space-s3)">
+        <div class="result-head" style="margin-bottom: var(--space-s2)"><h2 class="section-title">建议修改</h2><span id="result-count" class="badge">0 项</span></div>
+        <div id="warnings" class="warnings hidden"></div><div id="results" class="results"></div>
+        <button id="apply" class="button primary" style="width: 100%; margin-top: var(--space-s3)" disabled>应用全部修改</button>
+      </section>
+    </main>
+
+    <script>
+      const state = { context: { mode: 'empty', capabilities: [] }, proposals: [] };
+      const $ = (id) => document.getElementById(id);
+      const todayMonth = new Date().toISOString().slice(0, 7);
+      $('month').value = todayMonth; $('selection-month').value = todayMonth;
+      const CAPABILITIES = {
+        sectionNames: ['Section 名称', '按“功能 · YYYY.MM · 简述”规范化'],
+        componentNames: ['组件名称', 'Component 与 Component Set 使用 PascalCase'],
+        componentProperties: ['Property 与 Value', '整组优化 Property，并同步全部 Variant Value'],
+        instanceNames: ['实例语义名称', '提取实际 Label 文案作为组件名前缀'],
+        layerNames: ['选中图层', '只优化直接选中的普通图层'],
+        descendantLayerNames: ['内部图层', '递归优化所选对象内部的后代图层'],
+      };
+
+      function batchScope() { return document.querySelector('input[name="scope"]:checked').value; }
+      function enabledCapabilities() {
+        return Object.fromEntries([...document.querySelectorAll('[data-capability]')].map((input) => [input.dataset.capability, input.checked]));
+      }
+      function config() {
+        if (state.context.mode === 'selection') return { mode: 'selection', month: $('selection-month').value.replace('-', '.'), capabilities: enabledCapabilities() };
+        return { mode: 'empty', scope: batchScope(), month: $('month').value.replace('-', '.'), includePages: $('include-pages').checked, pageRange: $('page-range').value, pageSequence: $('page-sequence').value.trim(), pageTopic: $('page-topic').value.trim() };
+      }
+
+      function renderContext(context) {
+        state.context = context;
+        const selectionMode = context.mode === 'selection';
+        $('batch-panel').classList.toggle('hidden', selectionMode);
+        $('selection-panel').classList.toggle('hidden', !selectionMode);
+        $('result-card').classList.add('hidden');
+        if (!selectionMode) return;
+        const count = context.selectionCount ?? 0;
+        $('selection-count').textContent = `${count} 个对象`;
+        $('selection-summary').textContent = context.capabilities.length > 1 ? '已根据混合选择合并可用能力' : '界面已匹配当前选择类型';
+        $('section-month-field').classList.toggle('hidden', !context.capabilities.some((item) => item.id === 'sectionNames'));
+        $('capabilities').innerHTML = '';
+        context.capabilities.forEach((capability) => {
+          const [title, description] = CAPABILITIES[capability.id];
+          const row = document.createElement('label'); row.className = 'capability capability-row';
+          row.innerHTML = '<div class="capability-copy"><div class="capability-title"></div><div class="capability-desc"></div></div><input class="toggle" type="checkbox" />';
+          row.querySelector('.capability-title').textContent = `${title} · ${capability.count}`;
+          row.querySelector('.capability-desc').textContent = description;
+          row.querySelector('input').dataset.capability = capability.id;
+          row.querySelector('input').checked = capability.defaultEnabled !== false;
+          $('capabilities').appendChild(row);
+        });
+      }
+
+      function renderResults(proposals, warnings = []) {
+        state.proposals = proposals; $('result-card').classList.remove('hidden'); $('result-count').textContent = `${proposals.length} 项`; $('apply').disabled = proposals.length === 0;
+        $('warnings').classList.toggle('hidden', warnings.length === 0); $('warnings').textContent = warnings.join('\n'); $('results').innerHTML = '';
+        if (!proposals.length) { $('results').innerHTML = '<div class="empty">当前范围已符合规则</div>'; return; }
+        proposals.forEach((proposal, index) => {
+          const item = document.createElement('div'); item.className = 'result';
+          item.innerHTML = '<div class="result-meta"><span class="type"></span><span class="before"></span></div><input class="rename-input" type="text" /><div class="reason"></div>';
+          item.querySelector('.type').textContent = proposal.kind === 'COMPONENT_PROPERTY' ? 'PROPERTY' : proposal.kind === 'VARIANT_VALUE' ? 'VALUE' : proposal.type || 'LAYER';
+          item.querySelector('.before').textContent = proposal.before; item.querySelector('.rename-input').value = proposal.after; item.querySelector('.reason').textContent = proposal.reason;
+          item.querySelector('.rename-input').addEventListener('input', (event) => { state.proposals[index].after = event.target.value.trim(); });
+          $('results').appendChild(item);
+        });
+      }
+
+      $('analyze').onclick = () => { $('analyze').disabled = true; $('analyze').textContent = '分析中…'; parent.postMessage({ pluginMessage: { type: 'analyze', config: config() } }, '*'); };
+      $('apply').onclick = () => parent.postMessage({ pluginMessage: { type: 'apply', proposals: state.proposals.filter((item) => item.after && item.after !== item.before) } }, '*');
+      $('undo').onclick = () => parent.postMessage({ pluginMessage: { type: 'undo' } }, '*');
+      onmessage = (event) => {
+        const message = event.data.pluginMessage; if (!message) return;
+        if (message.type === 'selection-context') renderContext(message.context);
+        if (message.type === 'analysis') { $('analyze').disabled = false; $('analyze').textContent = '重新分析'; renderResults(message.proposals, message.warnings); }
+        if (message.type === 'error') { $('analyze').disabled = false; $('analyze').textContent = '分析命名'; renderResults([], [message.message]); }
+        if (message.type === 'applied') { $('undo').disabled = message.count === 0; $('apply').disabled = true; }
+        if (message.type === 'undone') { $('undo').disabled = true; $('apply').disabled = false; }
+      };
+
+      const fixture = new URLSearchParams(location.search).get('fixture');
+      if (fixture === 'component') renderContext({ mode: 'selection', selectionCount: 2, capabilities: [{ id: 'componentNames', count: 1 }, { id: 'componentProperties', count: 1 }, { id: 'instanceNames', count: 2 }, { id: 'descendantLayerNames', count: 2, defaultEnabled: false }] });
+      else if (fixture === 'mixed') renderContext({ mode: 'selection', selectionCount: 4, capabilities: [{ id: 'sectionNames', count: 1 }, { id: 'componentNames', count: 1 }, { id: 'componentProperties', count: 1 }, { id: 'layerNames', count: 1 }, { id: 'descendantLayerNames', count: 3, defaultEnabled: false }] });
+      else renderContext(state.context);
+    </script>
+  </body>
+</html>
